@@ -4,6 +4,28 @@
 
 Tableau Public cannot connect to a warehouse, so the dashboard reads a CSV export of `reporting.rpt_delinquency_monthly`. No credentials go into the published workbook.
 
+**[Executive summary on Looker Studio](https://datastudio.google.com/reporting/bdfa8324-0d3e-4e54-9c9d-2628d5019ce8)**
+
+## Looker Studio
+
+A one-page executive summary built from the same CSV (uploaded as a file, so no warehouse credentials are involved):
+
+- Four scorecards for the latest month (outstanding portfolio, nonperforming rate overall, for individuals and for companies), each compared with the same month a year earlier. A rising rate shows in red.
+- Nonperforming rate by month for individuals and companies, with a note on the January 2025 accounting change.
+- Nonperforming rate by product group for the latest month.
+
+Calculated fields (rates are computed after aggregation, as in Tableau and dbt):
+
+| Field | Formula |
+|---|---|
+| `Month` | `PARSE_DATE("%Y-%m-%d", month_date)` (the uploaded CSV keeps dates as text) |
+| `Nonperforming rate` | `SUM(nonperforming_portfolio) / SUM(outstanding_portfolio)` |
+| `Outstanding (R$ tn)` | `SUM(outstanding_portfolio) / 1000000000000` |
+| `Individuals rate` | `SUM(CASE WHEN customer_type = "PF" THEN nonperforming_portfolio ELSE 0 END) / SUM(CASE WHEN customer_type = "PF" THEN outstanding_portfolio ELSE 0 END)` |
+| `Companies rate` | the same with `"PJ"` |
+
+To refresh: export again, then in Looker Studio open **Resource → Manage added data sources**, replace the file and update the latest-month date range on the scorecards and the ranking.
+
 ## Export
 
 ```bash

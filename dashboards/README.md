@@ -26,6 +26,14 @@ Calculated fields (rates are computed after aggregation, as in Tableau and dbt):
 
 To refresh: export again, then in Looker Studio open **Resource → Manage added data sources**, replace the file and update the latest-month date range on the scorecards and the ranking.
 
+## Power BI
+
+Built in the Power BI service from the same CSV (table `monthly`). One page, **What got worse in a year**: two cards (latest rate and change against the same month a year earlier), a table of products sorted by the change in percentage points with data bars, a product × region heatmap (matrix with background color scale) and a slicer for individuals and companies.
+
+The DAX is in [powerbi/measures.dax](powerbi/measures.dax). The latest month is found with `ALL`, so it does not move with the slicer, while the slicer still filters the rates. The comparison uses `EOMONTH(latest, -12)` because the dates are month ends and the model has no calendar table. A screenshot is in [docs/img/powerbi.png](../docs/img/powerbi.png).
+
+To refresh: export again, replace the file in the semantic model and refresh; the latest month moves on its own.
+
 ## Export
 
 ```bash

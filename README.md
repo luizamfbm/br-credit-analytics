@@ -11,17 +11,17 @@ An end-to-end analytics platform built on **SCR.data**, the Banco Central do Bra
 | | |
 |---|---|
 | **Data** | Jan 2024 → Aug 2026, ~10 million rows, ~310k rows per month |
-| **Stack** | Python · SQL · dbt · Snowflake · DuckDB · Airflow (Astro) · AWS S3 · GitHub Actions · Tableau Public · Claude API |
+| **Stack** | Python · SQL · dbt · Snowflake · DuckDB · Airflow (Astro) · AWS S3 · GitHub Actions · Tableau Public · Looker Studio · Claude API |
 | **Tests** | 43 dbt tests (reconciliations, grain, completeness, accepted values) and unit tests for the LLM validator, all run in CI; source freshness sized to the BCB release calendar |
-| **Outputs** | [Tableau dashboard](https://public.tableau.com/app/profile/lu.za.b.a.morte/viz/BrazilCreditDelinquency/Dashboard12) · [LLM monthly summary](docs/summaries/2026-08.md) · [Novo Desenrola analysis](docs/analysis/desenrola.md) |
+| **Outputs** | [Tableau dashboard](https://public.tableau.com/app/profile/lu.za.b.a.morte/viz/BrazilCreditDelinquency/Dashboard12) · [Looker Studio summary](https://datastudio.google.com/reporting/bdfa8324-0d3e-4e54-9c9d-2628d5019ce8) · [LLM monthly summary](docs/summaries/2026-08.md) · [Novo Desenrola analysis](docs/analysis/desenrola.md) |
 
 ## Dashboard
 
 [![Dashboard](docs/img/dashboard.png)](https://public.tableau.com/app/profile/lu.za.b.a.morte/viz/BrazilCreditDelinquency/Dashboard12)
 
-**[Open the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/lu.za.b.a.morte/viz/BrazilCreditDelinquency/Dashboard12)**
+**[Open the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/lu.za.b.a.morte/viz/BrazilCreditDelinquency/Dashboard12)** · **[Executive summary on Looker Studio](https://datastudio.google.com/reporting/bdfa8324-0d3e-4e54-9c9d-2628d5019ce8)**
 
-Built from `reporting.rpt_delinquency_monthly`. Tableau Public cannot connect to a warehouse, so it reads a CSV extract and no credentials go into the published workbook. The delinquency rate is a calculated field, `SUM(nonperforming) / SUM(outstanding)`, so it stays correct at any level of filtering. See [dashboards/README.md](dashboards/README.md).
+Built from `reporting.rpt_delinquency_monthly`. Tableau Public cannot connect to a warehouse, so it reads a CSV extract and no credentials go into the published workbook. The delinquency rate is a calculated field, `SUM(nonperforming) / SUM(outstanding)`, so it stays correct at any level of filtering. The Looker Studio page is a one-page executive summary from the same extract: four KPIs against the same month a year earlier, the monthly trend for individuals and companies, and the latest ranking by product. See [dashboards/README.md](dashboards/README.md).
 
 ## Architecture
 
@@ -34,7 +34,7 @@ BCB yearly ZIP ──► ingestion/download_scr.py ──► S3 raw/ (as publish
                                 │
                        RAW.SCR_DATA (all text, as published, plus file name and load time)
                                 │  dbt
-            staging ──► marts (star schema) ──► reporting ──┬──► Tableau Public
+            staging ──► marts (star schema) ──► reporting ──┬──► Tableau Public · Looker Studio
                               │                             └──► LLM summary, validated claim by claim
                               └──► mart_desenrola_did ──► Novo Desenrola difference in differences
 ```
@@ -161,17 +161,19 @@ python analysis/desenrola_did.py                     # difference in differences
 | `orchestration/` | Astro project with the two DAGs |
 | `ai/` | Metric catalog, LLM call, validator, publisher and tests |
 | `analysis/` | Novo Desenrola difference in differences |
-| `dashboards/` | Export of the reporting table for Tableau |
+| `dashboards/` | Export of the reporting table for Tableau and Looker Studio |
 | `docs/` | Modeling decisions, summaries, analysis and images |
 
 ## Roadmap
 
 - [x] Ingestion to S3, Snowflake RAW, dbt staging and star schema, tests, CI
 - [x] [Tableau Public dashboard](https://public.tableau.com/app/profile/lu.za.b.a.morte/viz/BrazilCreditDelinquency/Dashboard12)
+- [x] [Looker Studio executive summary](https://datastudio.google.com/reporting/bdfa8324-0d3e-4e54-9c9d-2628d5019ce8)
 - [x] Airflow orchestration with change detection, idempotent month reloads and a replay environment
 - [x] Weekly cloud watcher for new BCB releases
 - [x] LLM monthly summary with claim-level validation against the warehouse
 - [x] Novo Desenrola difference in differences
+- [ ] Power BI report: DAX measures, year-over-year change and a product × region matrix
 - [ ] Re-run the Desenrola analysis when Sep-Dec 2026 is published (the watcher will open the issue)
 
 ## Data source and license

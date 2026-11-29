@@ -1,0 +1,29 @@
+// Power BI semantic model: table `monthly` = dashboards/data/reporting_monthly.csv
+// Rates are computed after aggregation (sum of balances), never by averaging rates.
+
+Outstanding = SUM ( monthly[outstanding_portfolio] )
+
+Nonperforming = SUM ( monthly[nonperforming_portfolio] )
+
+NPL Rate = DIVIDE ( [Nonperforming], [Outstanding] )
+
+// Latest month in the whole table (ALL ignores slicers when finding the month),
+// while slicers such as Customer still filter the rate itself.
+NPL Rate Latest =
+VAR LatestMonth = CALCULATE ( MAX ( monthly[month_date] ), ALL ( monthly ) )
+RETURN CALCULATE ( [NPL Rate], monthly[month_date] = LatestMonth )
+
+// Same month a year earlier. Dates are month ends, so EOMONTH keeps February right
+// without a calendar table.
+NPL Rate Year Ago =
+VAR LatestMonth = CALCULATE ( MAX ( monthly[month_date] ), ALL ( monthly ) )
+RETURN CALCULATE ( [NPL Rate], monthly[month_date] = EOMONTH ( LatestMonth, -12 ) )
+
+// Change in percentage points (numeric, used for sorting and data bars)
+NPL Change pp = ( [NPL Rate Latest] - [NPL Rate Year Ago] ) * 100
+
+// Text version for the card, with an explicit sign
+NPL Change label = FORMAT ( [NPL Change pp], "+0.00;-0.00;0.00" ) & " pp"
+
+// Calculated column: English label for the customer slicer
+Customer = IF ( monthly[customer_type] = "PF", "Individuals", "Companies" )
